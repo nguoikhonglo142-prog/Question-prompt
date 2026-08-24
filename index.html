@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Admin</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="loginScreen" class="screen active">
+        <div class="auth-card">
+          <h1>Hệ thống trả lời câu hỏi</h1>
+          <p class="subtitle">Đăng nhập để bắt đầu</p>
+
+          <form id="loginForm">
+            <label for="username">Tên đăng nhập</label>
+            <input id="username" name="username" type="text" placeholder="Nhập tên đăng nhập" required />
+
+            <label for="password">Mật khẩu</label>
+            <input id="password" name="password" type="password" placeholder="Nhập mật khẩu" required />
+
+            <button type="submit">Đăng nhập</button>
+          </form>
+
+          <p id="loginError" class="error-message" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div id="quizScreen" class="screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Trang người dùng</p>
+            <h2>Kiểm tra nhanh</h2>
+          </div>
+          <div class="header-right">
+            <div id="quizTimer" class="timer-badge">00:00</div>
+            <button id="logoutBtn" class="secondary-btn" type="button">Đăng xuất</button>
+          </div>
+        </header>
+
+        <section class="quiz-card">
+          <div id="quizQuestions" class="question-list"></div>
+          <div id="resultSummary" class="result-summary hidden"></div>
+          <div class="quiz-actions">
+            <button id="restartQuizBtn" class="secondary-btn hidden" type="button">Thi lại</button>
+            <button id="submitQuizBtn" class="primary-btn" type="button">Nộp bài</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="dashboardScreen" class="screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Trang quản trị</p>
+            <h2>Bảng tổng hợp</h2>
+          </div>
+          <button id="adminLogoutBtn" class="secondary-btn" type="button">Đăng xuất</button>
+        </header>
+
+        <section class="summary-panel settings-panel">
+          <div class="panel-header">
+            <h3>Cài đặt đề thi</h3>
+          </div>
+          <div class="settings-row">
+            <label for="examMinutesInput">Thời gian làm bài (phút)</label>
+            <input id="examMinutesInput" type="number" min="1" max="180" value="10" />
+            <button id="saveExamSettingsBtn" class="primary-btn" type="button">Lưu thời gian</button>
+          </div>
+        </section>
+
+        <div class="admin-tabs">
+          <button class="tab-btn active" data-tab="stats">Thống kê</button>
+          <button class="tab-btn" data-tab="questions">Quản lý câu hỏi</button>
+          <button class="tab-btn" data-tab="accounts">Quản lý tài khoản</button>
+        </div>
+
+        <div id="statsTab" class="tab-content active">
+          <section class="stats-grid">
+            <div class="stat-card accent-blue">
+              <span>Tổng lượt làm</span>
+              <strong id="totalAttempts">0</strong>
+            </div>
+            <div class="stat-card accent-green">
+              <span>Tỷ lệ đúng</span>
+              <strong id="correctPercent">0%</strong>
+            </div>
+            <div class="stat-card accent-red">
+              <span>Tỷ lệ sai</span>
+              <strong id="wrongPercent">0%</strong>
+            </div>
+          </section>
+
+          <section class="summary-panel">
+            <div class="panel-header">
+              <h3>Lịch sử làm bài</h3>
+              <button id="resetStatsBtn" class="secondary-btn" type="button">Reset thống kê</button>
+            </div>
+            <div id="attemptHistory" class="attempt-history"></div>
+          </section>
+
+          <section class="summary-panel">
+            <h3>Chi tiết theo câu hỏi</h3>
+            <div id="questionSummary" class="summary-table"></div>
+          </section>
+        </div>
+
+        <div id="questionsTab" class="tab-content">
+          <section class="summary-panel">
+            <div class="panel-header">
+              <h3>Danh sách câu hỏi</h3>
+              <button id="addQuestionBtn" class="primary-btn" type="button">+ Thêm câu hỏi</button>
+            </div>
+            <div id="questionsList" class="questions-list"></div>
+          </section>
+
+          <div id="questionFormContainer" class="form-modal hidden">
+            <div class="form-overlay" id="formOverlay"></div>
+            <div class="form-panel">
+              <h3 id="formTitle">Thêm câu hỏi mới</h3>
+              <form id="questionForm">
+                <label for="questionType">Loại đề</label>
+                <select id="questionType" required>
+                  <option value="multiple-choice">Trắc nghiệm</option>
+                  <option value="essay">Tự luận</option>
+                </select>
+
+                <label for="questionText">Nội dung câu hỏi</label>
+                <input id="questionText" type="text" placeholder="Nhập câu hỏi" required />
+
+                <label for="attemptsAllowed">Số lần được trả lời</label>
+                <input id="attemptsAllowed" type="number" min="1" max="20" value="1" required />
+
+                <div id="answerOptionGroup">
+                  <label>Đáp án</label>
+                  <div id="answersList" class="answers-editor"></div>
+                  <button type="button" id="addAnswerBtn" class="secondary-btn">+ Thêm đáp án</button>
+                </div>
+
+                <div id="correctAnswerGroup">
+                  <label for="correctAnswer">Đáp án đúng</label>
+                  <select id="correctAnswer" required>
+                    <option value="">Chọn đáp án đúng</option>
+                  </select>
+                  <input id="correctAnswerText" type="text" class="hidden" placeholder="Nhập đáp án đúng cho câu tự luận" />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn">Lưu câu hỏi</button>
+                  <button type="button" id="cancelQuestionBtn" class="secondary-btn">Hủy</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="accountsTab" class="tab-content">
+          <section class="summary-panel">
+            <div class="panel-header">
+              <h3>Danh sách tài khoản</h3>
+              <button id="addAccountBtn" class="primary-btn" type="button">+ Tạo tài khoản</button>
+            </div>
+            <div id="accountsList" class="accounts-list"></div>
+          </section>
+
+          <div id="accountFormContainer" class="form-modal hidden">
+            <div class="form-overlay" id="accountFormOverlay"></div>
+            <div class="form-panel">
+              <h3>Tạo tài khoản mới</h3>
+              <form id="accountForm">
+                <label for="newUsername">Tên đăng nhập</label>
+                <input id="newUsername" type="text" placeholder="Nhập tên đăng nhập" required />
+
+                <label for="newPassword">Mật khẩu</label>
+                <input id="newPassword" type="password" placeholder="Nhập mật khẩu" required />
+
+                <label for="newRole">Vai trò</label>
+                <select id="newRole" required>
+                  <option value="user">Người dùng thường</option>
+                  <option value="admin">Quản trị viên</option>
+                </select>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn">Tạo tài khoản</button>
+                  <button type="button" id="cancelAccountBtn" class="secondary-btn">Hủy</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
